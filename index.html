@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡ATÍNALE AL PRECIO! - Mega Edición</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: radial-gradient(circle, #0f9b0f, #052e05);
+            color: white;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        h1 {
+            color: #FFD700;
+            text-shadow: 4px 4px #000;
+            font-size: 3.5em;
+            margin-bottom: 10px;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+
+        /* --- PANTALLAS --- */
+        .screen { display: none; flex-direction: column; align-items: center; width: 100%; }
+        .active { display: flex; }
+
+        /* --- SETUP --- */
+        .setup-box {
+            background: rgba(255, 255, 255, 0.95);
+            color: #333;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            max-width: 600px;
+            width: 90%;
+        }
+        .team-input-group { margin-bottom: 10px; display: flex; gap: 10px; justify-content: center;}
+        input { padding: 15px; font-size: 1.2em; border-radius: 10px; border: 1px solid #ccc; width: 60%; text-align: center;}
+        
+        .btn-add { background: #3498db; color: white; border: none; font-size: 1.5em; width: 50px; border-radius: 10px; cursor: pointer; }
+        .btn-start { background: #FFD700; color: #000; border: none; font-size: 1.5em; padding: 15px 40px; border-radius: 50px; cursor: pointer; font-weight: bold; margin-top: 20px; box-shadow: 0 5px 0 #d4ac0d; transition: transform 0.1s;}
+        .btn-start:active { transform: translateY(5px); box-shadow: none; }
+
+        /* --- JUEGO --- */
+        .product-card {
+            background: white;
+            color: #333;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 0 50px rgba(255, 215, 0, 0.3);
+            max-width: 800px;
+            width: 90%;
+            margin-bottom: 20px;
+            border: 5px solid #FFD700;
+            position: relative;
+            min-height: 450px;
+        }
+
+        .product-img {
+            width: 100%;
+            height: 400px; 
+            object-fit: cover;
+            border-radius: 15px;
+            background-color: #eee;
+            border: 2px solid #ddd;
+        }
+
+        .product-title { font-size: 2.5em; font-weight: bold; margin: 15px 0 5px 0; color: #2c3e50; }
+        .product-desc { font-size: 1.2em; color: #7f8c8d; margin-bottom: 20px; }
+
+        .real-price-display {
+            font-size: 5em;
+            color: #27ae60;
+            font-weight: 900;
+            margin: 10px 0;
+            display: none; 
+            animation: popIn 0.5s;
+            text-shadow: 2px 2px 0px white;
+        }
+
+        /* --- INPUTS DE EQUIPOS --- */
+        .guesses-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .team-guess-card {
+            background: rgba(0,0,0,0.6);
+            padding: 15px;
+            border-radius: 15px;
+            width: 220px;
+            border: 2px solid white;
+            transition: all 0.3s;
+        }
+
+        .team-guess-card.winner {
+            background: #FFD700;
+            color: black;
+            transform: scale(1.1);
+            border-color: #fff;
+            box-shadow: 0 0 30px #FFD700;
+            z-index: 10;
+        }
+
+        .team-name-label { font-size: 1.2em; font-weight: bold; margin-bottom: 5px; display: block; }
+        .guess-input { width: 80%; font-size: 1.5em; color: #333; }
+        .guess-display { font-size: 2em; font-weight: bold; display: none; } 
+
+        /* --- CONTROLES --- */
+        .controls { margin-top: 30px; display: flex; gap: 20px; justify-content: center; padding-bottom: 50px;}
+        .btn-reveal { background: #e67e22; color: white; padding: 15px 30px; font-size: 1.5em; border: none; border-radius: 10px; cursor: pointer; font-weight: bold;}
+        .btn-next { background: #3498db; color: white; padding: 15px 30px; font-size: 1.5em; border: none; border-radius: 10px; cursor: pointer; display: none; font-weight: bold;}
+
+        /* --- MARCADOR LATERAL --- */
+        .sidebar {
+            position: fixed; top: 20px; right: 20px;
+            background: rgba(0,0,0,0.85);
+            padding: 20px; border-radius: 15px;
+            text-align: left;
+            border: 2px solid #FFD700;
+            max-width: 250px;
+            z-index: 100;
+        }
+        .score-row { margin-bottom: 10px; font-size: 1.1em; border-bottom: 1px solid #555; padding-bottom: 5px;}
+        .score-val { color: #FFD700; font-weight: bold; display: block; font-size: 1.2em;}
+
+        @keyframes popIn { from{transform:scale(0)} to{transform:scale(1)} }
+
+    </style>
+</head>
+<body>
+
+    <h1>💰 ATÍNALE AL PRECIO 💰</h1>
+
+    <div id="setupScreen" class="screen active">
+        <div class="setup-box">
+            <h2>Registro de Equipos</h2>
+            <div id="teamInputs">
+                <div class="team-input-group"><input type="text" placeholder="Nombre Equipo 1" class="team-name-in"></div>
+                <div class="team-input-group"><input type="text" placeholder="Nombre Equipo 2" class="team-name-in"></div>
+            </div>
+            <button class="btn-add" onclick="addTeamInput()">+</button>
+            <br>
+            <div style="margin-top:20px;">
+                <label>Número de Rondas:</label>
+                <input type="number" id="roundsInput" value="10" style="width: 60px;">
+            </div>
+            <button class="btn-start" onclick="startGame()">¡COMENZAR JUEGO!</button>
+        </div>
+    </div>
+
+    <div id="gameScreen" class="screen">
+        
+        <div class="sidebar" id="scoreboard">
+            </div>
+
+        <div style="font-size: 1.2em; margin-bottom: 10px;">RONDA <span id="roundCounter">1</span></div>
+
+        <div class="product-card">
+            <img id="prodImg" class="product-img" src="" alt="Cargando imagen..." onerror="this.src='https://via.placeholder.com/800x600?text=Imagen+No+Disponible'">
+            <div id="prodTitle" class="product-title">Cargando...</div>
+            <div id="prodDesc" class="product-desc">...</div>
+            
+            <div id="realPrice" class="real-price-display">$0</div>
+        </div>
+
+        <h3 style="margin:0 0 10px 0; color:#ddd">¿CUÁNTO CUESTA? (MXN)</h3>
+        <div id="guessesArea" class="guesses-container">
+            </div>
+
+        <div class="controls">
+            <button id="btnReveal" class="btn-reveal" onclick="revealPrice()">💸 REVELAR PRECIO</button>
+            <button id="btnNext" class="btn-next" onclick="nextProduct()">SIGUIENTE PRODUCTO ➡</button>
+        </div>
+    </div>
+
+    <div id="endScreen" class="screen">
+        <div class="setup-box">
+            <h2 style="color:#27ae60; font-size:3em;">¡GRAN GANADOR!</h2>
+            <div id="winnerText" style="font-size:2em; font-weight:bold;"></div>
+            <button class="btn-start" onclick="location.reload()">Jugar Nueva Partida</button>
+        </div>
+    </div>
+
+    <script>
+        // --- BASE DE DATOS DE PRODUCTOS (50 ITEMS) ---
+        // Precios aproximados en Pesos Mexicanos (MXN)
+        const rawProducts = [
+            // Tecnología
+            { name: "iPhone 15 (128GB)", desc: "Smartphone Apple última generación.", price: 19500, keyword: "iphone 15 pro titanium product photo" },
+            { name: "PlayStation 5 Slim", desc: "Consola de videojuegos con lector de disco.", price: 10500, keyword: "playstation 5 slim console product" },
+            { name: "Smart TV Samsung 55\"", desc: "4K UHD Crystal, Smart TV.", price: 9000, keyword: "smart tv 55 inch living room" },
+            { name: "Laptop MacBook Air M1", desc: "Chip M1, 8GB RAM, 256GB SSD.", price: 14000, keyword: "macbook air m1 laptop on desk" },
+            { name: "Nintendo Switch OLED", desc: "Consola portátil pantalla OLED.", price: 6800, keyword: "nintendo switch oled console" },
+            { name: "Audífonos AirPods Pro", desc: "2da Generación, cancelación de ruido.", price: 4500, keyword: "apple airpods pro case" },
+            { name: "Bocina JBL Flip 6", desc: "Bocina bluetooth portátil resistente al agua.", price: 2200, keyword: "JBL Flip 6 speaker product" },
+            { name: "iPad 10ma Gen", desc: "Tablet Apple 64GB.", price: 7500, keyword: "ipad 10th generation colorful" },
+            { name: "Reloj Apple Watch SE", desc: "Smartwatch caja de aluminio.", price: 5500, keyword: "apple watch se wrist" },
+            { name: "GoPro HERO 11", desc: "Cámara de acción 5.3K.", price: 7000, keyword: "gopro hero camera action" },
+            
+            // Hogar y Cocina
+            { name: "Licuadora Ninja", desc: "Profesional, 1000 watts, tritura hielo.", price: 2400, keyword: "ninja blender kitchen appliance" },
+            { name: "Air Fryer (4L)", desc: "Freidora de aire digital.", price: 1600, keyword: "air fryer cooking food" },
+            { name: "Cafetera Nespresso Vertuo", desc: "Sistema de cápsulas, incluye espumador.", price: 3800, keyword: "nespresso vertuo machine coffee" },
+            { name: "Robot Aspiradora Roomba", desc: "Aspiradora robot inteligente.", price: 5000, keyword: "roomba robot vacuum floor" },
+            { name: "Refrigerador 11 pies", desc: "Doble puerta, dispensador de agua.", price: 9500, keyword: "modern stainless steel refrigerator kitchen" },
+            { name: "Lavadora 18kg", desc: "Carga superior, ciclo automático.", price: 8900, keyword: "washing machine laundry room" },
+            { name: "Juego de Sartenes T-fal", desc: "Pack de 3 sartenes antiadherentes.", price: 1200, keyword: "frying pan set kitchen non stick" },
+            { name: "Nutribullet", desc: "Procesador de alimentos 600w.", price: 1800, keyword: "nutribullet smoothie maker" },
+            { name: "Microondas LG", desc: "1.5 pies cúbicos, espejo.", price: 3200, keyword: "microwave oven kitchen" },
+            { name: "Batidora KitchenAid", desc: "Batidora de pedestal clásica.", price: 8500, keyword: "kitchenaid stand mixer red" },
+
+            // Supermercado y Varios (Precios aprox CDMX)
+            { name: "Kilo de Huevo", desc: "Huevo blanco (precio promedio).", price: 48, keyword: "carton of white eggs" },
+            { name: "Coca-Cola 2.5L", desc: "Refresco retornable.", price: 38, keyword: "coca cola bottle 2 liter" },
+            { name: "Kilo de Tortillas", desc: "Tortillas de maíz calientitas.", price: 24, keyword: "stack of corn tortillas mexican" },
+            { name: "Nutella (350g)", desc: "Crema de avellana.", price: 85, keyword: "nutella jar hazelnut" },
+            { name: "Caja de Cereal Zucaritas", desc: "Tamaño familiar.", price: 75, keyword: "frosted flakes cereal box" },
+            { name: "Six Pack Cerveza Modelo", desc: "Lata 355ml.", price: 110, keyword: "six pack beer cans" },
+            { name: "Litro de Leche", desc: "Leche entera pasteurizada.", price: 28, keyword: "carton of milk pouring" },
+            { name: "Kilo de Aguacate", desc: "Aguacate Hass (precio promedio).", price: 80, keyword: "avocado hass cut open" },
+            { name: "Papel Higiénico (12 rollos)", desc: "Hoja doble, marca premium.", price: 120, keyword: "toilet paper package" },
+            { name: "Shampoo Head & Shoulders", desc: "Botella 700ml.", price: 110, keyword: "shampoo bottle bathroom" },
+
+            // Lujos y Ocio
+            { name: "Tenis Jordan 1 High", desc: "Nike Air Jordan 1 Retro.", price: 3900, keyword: "nike air jordan 1 sneakers high" },
+            { name: "Bicicleta de Montaña", desc: "Rodada 29, frenos de disco.", price: 5500, keyword: "mountain bike forest trail" },
+            { name: "Tequila Don Julio 70", desc: "700ml Añejo Cristalino.", price: 1150, keyword: "bottle tequila don julio 70" },
+            { name: "Whisky Buchanans 12", desc: "750ml Deluxe.", price: 950, keyword: "buchanans 12 whisky bottle" },
+            { name: "Perfume Chanel No. 5", desc: "Eau de Parfum 100ml.", price: 3500, keyword: "chanel no 5 perfume bottle" },
+            { name: "Lentes Ray-Ban", desc: "Modelo Aviator clásicos.", price: 3200, keyword: "ray ban aviator sunglasses" },
+            { name: "Maleta de Viaje", desc: "Rigida, tamaño documentado, 4 ruedas.", price: 2500, keyword: "travel luggage suitcase airport" },
+            { name: "Asador Weber", desc: "Asador de carbón clásico.", price: 3800, keyword: "weber charcoal grill bbq" },
+            { name: "Balón Oficial Mundial", desc: "Balón de fútbol profesional.", price: 3000, keyword: "soccer ball fifa professional field" },
+            { name: "Jersey Selección Mexicana", desc: "Original, versión aficionado.", price: 1800, keyword: "mexico soccer jersey adidas" },
+            
+            // Random
+            { name: "Funko Pop", desc: "Figura coleccionable estándar.", price: 350, keyword: "funko pop figure box" },
+            { name: "Juego de Mesa UNO", desc: "Juego de cartas clásico.", price: 120, keyword: "uno card game" },
+            { name: "Mochila Fjallraven Kanken", desc: "Mochila clásica sueca.", price: 2200, keyword: "kanken backpack yellow" },
+            { name: "Termo Yeti (20oz)", desc: "Vaso térmico original.", price: 900, keyword: "yeti tumbler cup" },
+            { name: "Crocs Clásicos", desc: "Zuecos cómodos.", price: 1100, keyword: "crocs shoes classic" },
+            { name: "Silla Gamer", desc: "Ergonómica, reclinable.", price: 3500, keyword: "gaming chair rgb desk" },
+            { name: "Aro de Luz", desc: "Para TikTok, con tripié.", price: 400, keyword: "ring light tripod influencer" },
+            { name: "Máquina de Palomitas", desc: "Estilo cine, casera.", price: 1500, keyword: "popcorn machine retro style" },
+            { name: "Dron DJI Mini", desc: "Con cámara 4K.", price: 10000, keyword: "dji drone flying sky" },
+            { name: "Scooter Eléctrico", desc: "Plegable, velocidad 25km/h.", price: 8000, keyword: "electric scooter city street" }
+        ];
+
+        let products = [];
+        let teams = [];
+        let currentProductIndex = 0;
+        let isRevealed = false;
+        let maxRounds = 10;
+        
+        // --- UTILIDADES ---
+        // Algoritmo Fisher-Yates para barajar
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // --- AUDIO ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSound(type) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            if(type === 'win') {
+                osc.type = 'triangle'; osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+                osc.frequency.linearRampToValueAtTime(800, audioCtx.currentTime + 0.1);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.6);
+                osc.start(); osc.stop(audioCtx.currentTime+0.6);
+            } else if (type === 'cash') {
+                osc.type = 'sine'; osc.frequency.setValueAtTime(1200, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.2);
+                osc.start(); osc.stop(audioCtx.currentTime+0.2);
+                setTimeout(()=>{
+                    const osc2 = audioCtx.createOscillator(); const g2 = audioCtx.createGain();
+                    osc2.connect(g2); g2.connect(audioCtx.destination);
+                    osc2.frequency.setValueAtTime(1800, audioCtx.currentTime);
+                    g2.gain.setValueAtTime(0.1, audioCtx.currentTime); g2.gain.linearRampToValueAtTime(0, audioCtx.currentTime+0.2);
+                    osc2.start(); osc2.stop(audioCtx.currentTime+0.2);
+                }, 100);
+            }
+        }
+
+        // --- SETUP ---
+        function addTeamInput() {
+            const div = document.createElement('div');
+            div.className = 'team-input-group';
+            div.innerHTML = '<input type="text" placeholder="Nombre Equipo" class="team-name-in">';
+            document.getElementById('teamInputs').appendChild(div);
+        }
+
+        function startGame() {
+            // 1. Configurar Equipos
+            const inputs = document.querySelectorAll('.team-name-in');
+            inputs.forEach(inp => {
+                if(inp.value.trim() !== "") {
+                    teams.push({ name: inp.value.trim(), score: 0 });
+                }
+            });
+
+            if(teams.length < 1) { alert("Agrega al menos 1 equipo"); return; }
+
+            // 2. Configurar Rondas
+            maxRounds = parseInt(document.getElementById('roundsInput').value) || 10;
+
+            // 3. Preparar Base de Datos (Randomizar)
+            // Hacemos una copia y la barajamos
+            products = shuffleArray([...rawProducts]); 
+            // Cortamos para que sea el numero exacto de rondas elegidas
+            products = products.slice(0, maxRounds);
+
+            document.getElementById('setupScreen').classList.remove('active');
+            document.getElementById('gameScreen').classList.add('active');
+            
+            updateScoreboard();
+            loadProduct(0);
+        }
+
+        // --- JUEGO ---
+        function loadProduct(index) {
+            if(index >= products.length) {
+                showEndScreen();
+                return;
+            }
+
+            currentProductIndex = index;
+            isRevealed = false;
+            const p = products[index];
+
+            // Reset UI
+            document.getElementById('roundCounter').innerText = `${index + 1} / ${products.length}`;
+            document.getElementById('realPrice').style.display = 'none';
+            document.getElementById('realPrice').innerText = "";
+            document.getElementById('btnReveal').style.display = 'inline-block';
+            document.getElementById('btnNext').style.display = 'none';
+            
+            document.getElementById('prodTitle').innerText = p.name;
+            document.getElementById('prodDesc').innerText = p.desc;
+            
+            // Imagen IA
+            const randomSeed = Math.floor(Math.random() * 9999);
+            const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(p.keyword)}?width=800&height=600&nologo=true&seed=${randomSeed}`;
+            document.getElementById('prodImg').src = imageUrl;
+
+            // Inputs equipos
+            const area = document.getElementById('guessesArea');
+            area.innerHTML = '';
+            
+            teams.forEach((team, i) => {
+                const card = document.createElement('div');
+                card.className = 'team-guess-card';
+                card.id = `card-team-${i}`;
+                card.innerHTML = `
+                    <span class="team-name-label">${team.name}</span>
+                    <input type="number" id="input-${i}" class="guess-input" placeholder="$">
+                    <div id="display-${i}" class="guess-display"></div>
+                `;
+                area.appendChild(card);
+            });
+        }
+
+        function revealPrice() {
+            let allFilled = true;
+            let guesses = [];
+            
+            teams.forEach((t, i) => {
+                const val = document.getElementById(`input-${i}`).value;
+                if(val === "") allFilled = false;
+                guesses.push(parseInt(val) || 0);
+            });
+
+            if(!allFilled) {
+                if(!confirm("Algunos equipos no han puesto precio. ¿Revelar de todos modos?")) return;
+            }
+
+            isRevealed = true;
+            const realPrice = products[currentProductIndex].price;
+
+            const priceDisplay = document.getElementById('realPrice');
+            priceDisplay.innerText = `$${realPrice.toLocaleString()}`;
+            priceDisplay.style.display = 'block';
+            playSound('cash');
+
+            // Calcular ganadores
+            let minDiff = Infinity;
+            let winnerIndices = [];
+
+            guesses.forEach((g, i) => {
+                const input = document.getElementById(`input-${i}`);
+                const display = document.getElementById(`display-${i}`);
+                input.style.display = 'none';
+                display.style.display = 'block';
+                display.innerText = `$${g.toLocaleString()}`;
+
+                const diff = Math.abs(realPrice - g);
+                if (diff < minDiff) {
+                    minDiff = diff;
+                    winnerIndices = [i];
+                } else if (diff === minDiff) {
+                    winnerIndices.push(i);
+                }
+            });
+
+            winnerIndices.forEach(idx => {
+                const card = document.getElementById(`card-team-${idx}`);
+                card.classList.add('winner');
+                teams[idx].score += realPrice; 
+            });
+            
+            playSound('win');
+            updateScoreboard();
+
+            document.getElementById('btnReveal').style.display = 'none';
+            document.getElementById('btnNext').style.display = 'inline-block';
+        }
+
+        function nextProduct() {
+            loadProduct(currentProductIndex + 1);
+        }
+
+        function updateScoreboard() {
+            const sb = document.getElementById('scoreboard');
+            sb.innerHTML = '<h3>MARCADOR</h3>';
+            const sortedTeams = [...teams].sort((a,b) => b.score - a.score);
+            
+            sortedTeams.forEach(t => {
+                sb.innerHTML += `
+                    <div class="score-row">
+                        ${t.name}
+                        <span class="score-val">$${t.score.toLocaleString()}</span>
+                    </div>
+                `;
+            });
+        }
+
+        function showEndScreen() {
+            document.getElementById('gameScreen').classList.remove('active');
+            document.getElementById('endScreen').classList.add('active');
+            
+            const winner = teams.reduce((prev, current) => (prev.score > current.score) ? prev : current);
+            document.getElementById('winnerText').innerHTML = `
+                ${winner.name}<br>
+                <span style="color:#FFD700; font-size:1.5em">$${winner.score.toLocaleString()}</span>
+            `;
+            playSound('win');
+        }
+    </script>
+</body>
+</html>
